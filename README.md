@@ -77,3 +77,9 @@ Nhân viên Lan thấy thông báo An đang soạn tin.
 Khách trở lại hàng chờ khi nhân viên rời phiên.
 
 ![Khách trở lại hàng chờ khi nhân viên rời phiên](img/Screenshot%202026-12-22%20%28bai-7%29%203.png)
+
+## Bài 8 · Bảng điều khiển vận hành
+
+[Phân tích polling, SSE và WebSocket](bai-8/README.md) · [Giao diện](client/dashboard.html) · [Log 40 kết nối](bai-8/demo.log)
+
+Chạy `npm run start:dev` rồi mở [dashboard](http://localhost:3000/dashboard). Trang nhận số đơn, doanh thu và cảnh báo hết hàng qua SSE. Test tự động kiểm tra 64 giây không đổi dữ liệu, giới hạn cứng 60 giây và mất mạng 3 giây.

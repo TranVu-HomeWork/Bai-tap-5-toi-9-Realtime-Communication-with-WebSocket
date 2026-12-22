@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>ShopFast · Vận hành kho</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0a1720;
+      color: #edf7f9;
+      font: clamp(16px, 1.5vw, 28px)/1.45 system-ui;
+    }
+    main {
+      max-width: 1800px;
+      margin: auto;
+      padding: 4vw;
+    }
+    header,
+    footer,
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: 1em;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    header b {
+      color: #66e5c6;
+    }
+    h1 {
+      font-size: clamp(28px, 3.5vw, 76px);
+      margin: 1em 0 0.6em;
+      letter-spacing: -0.04em;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr 1fr;
+      gap: 1vw;
+    }
+    article,
+    aside {
+      padding: 2vw;
+      border: 1px solid #2a4451;
+      border-radius: 16px;
+      background: #112733;
+    }
+    article {
+      color: #b5ccd6;
+    }
+    strong {
+      display: block;
+      font-size: clamp(30px, 3.7vw, 78px);
+      color: white;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    aside {
+      margin: 1em 0;
+    }
+    h2 {
+      margin: 0;
+      font-size: 1.15em;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    li {
+      padding: 0.65em 0;
+      border-top: 1px solid #32505c;
+      margin-top: 0.65em;
+    }
+    .warn,
+    #state {
+      color: #ffb690;
+    }
+    #state.live,
+    #empty {
+      color: #74e5bd;
+    }
+    footer {
+      color: #abc1ca;
+      font-size: 0.85em;
+    }
+    @media (max-width: 700px) {
+      section {
+        grid-template-columns: 1fr;
+      }
+      article,
+      aside {
+        padding: 16px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <b>ShopFast &nbsp; / &nbsp; Vận hành kho</b
+      ><span role="status" id="state">Đang kết nối…</span
+      ><time id="clock"></time>
+    </header>
+    <h1>Tổng quan đơn hàng</h1>
+    <section>
+      <article>Đơn mới<strong id="orders">—</strong></article>
+      <article>Doanh thu (VND)<strong id="revenue">—</strong></article>
+      <article>Mã hàng đã hết<strong id="count">—</strong></article>
+    </section>
+    <aside>
+      <h2>Cảnh báo hết hàng</h2>
+      <p id="empty" hidden>Không có mã hàng nào hết.</p>
+      <ul id="alerts" aria-live="polite"></ul>
+    </aside>
+    <aside id="recent" hidden>
+      <h2>Đã bổ sung hàng gần đây</h2>
+      <ul id="resolved"></ul>
+    </aside>
+    <footer>
+      <span>Dữ liệu mô phỏng · Tích lũy từ khi server khởi động</span
+      ><span id="stamp"></span>
+    </footer>
+  </main>
+  <script>
+    const el = (id) => document.getElementById(id);
+    const format = (t) => new Date(t).toLocaleTimeString('vi-VN');
+    let stream,
+      last = Date.now(),
+      ready = false;
+    function status(live) {
+      el('state').className = live ? 'live' : '';
+      el('state').textContent = live
+        ? '● Trực tuyến'
+        : 'Mất tín hiệu · Dữ liệu có thể cũ · Đang nối lại…';
+    }
+    function connect() {
+      stream?.close();
+      last = Date.now();
+      ready = false;
+      stream = new EventSource('/dashboard/stream');
+      stream.onerror = () => {
+        status(false);
+        ready = false;
+      };
+      stream.addEventListener('heartbeat', () => {
+        last = Date.now();
+      });
+      stream.addEventListener('snapshot', (event) => {
+        const s = JSON.parse(event.data);
+        ready = true;
+        last = Date.now();
+        status(true);
+        el('orders').textContent = s.orders.toLocaleString('vi-VN');
+        el('revenue').textContent = s.revenue.toLocaleString('vi-VN');
+        el('count').textContent = s.alerts.length;
+        el('count').className = s.alerts.length ? 'warn' : '';
+        el('stamp').textContent = 'Cập nhật lúc ' + format(s.updated);
+        el('recent').hidden = !s.resolved.length;
+        el('resolved').replaceChildren(
+          ...s.resolved.slice(0, 3).map((item) => {
+            const row = document.createElement('li');
+            row.textContent =
+              item.sku +
+              ' · Hết hàng ' +
+              format(item.at) +
+              ' · Bổ sung ' +
+              format(item.resolvedAt);
+            return row;
+          }),
+        );
+        el('empty').hidden = s.alerts.length > 0;
+        el('alerts').replaceChildren(
+          ...s.alerts
+            .slice()
+            .reverse()
+            .map((item) => {
+              const row = document.createElement('li'),
+                label = document.createElement('b');
+              label.textContent = item.sku;
+              label.className = 'warn';
+              row.append(label, 'Hết hàng từ ' + format(item.at));
+              return row;
+            }),
+        );
+      });
+    }
+    connect();
+    setInterval(() => {
+      el('clock').textContent = format(Date.now());
+      if (Date.now() - last > 6500) {
+        status(false);
+        connect();
+      }
+    }, 500);
+    addEventListener('online', () => {
+      if (!ready) connect();
+    });
+  </script>
+</html>

@@ -1,0 +1,8 @@
+2026-12-22T13:45:27.828Z 40 kết nối, bắt đầu 64 giây không thay đổi dữ liệu.
+2026-12-22T13:46:32.344Z Idle 60s: không bị ngắt, heartbeat: 16 ; giới hạn cứng 60s: số lần mở 2
+2026-12-22T13:46:32.373Z Cảnh báo tới 40/40, chậm nhất 10 ms
+2026-12-22T13:46:32.374Z Mất kết nối màn hình 1 trong 3 giây
+2026-12-22T13:46:36.567Z Nhận lại đủ 2 cảnh báo sau 4165 ms
+2026-12-22T13:46:36.567Z PASS: giữ lịch sử cảnh báo đã xử lý trong lúc mất mạng.
+2026-12-22T13:46:36.598Z PASS: nhập lại hàng xóa cảnh báo đúng SKU.
+2026-12-22T13:46:36.869Z Còn 0 kết nối.
