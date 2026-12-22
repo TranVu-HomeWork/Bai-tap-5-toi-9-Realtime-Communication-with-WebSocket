@@ -36,3 +36,9 @@ Lệnh --before mô phỏng logic lỗi của đề với Socket.IO trên loopba
 ### 4. Thử đăng ký trên Postman
 
 Chạy `npm run start:dev`, mở ba tab Socket.IO tới `ws://localhost:3000/orders`. Bật lắng nghe `message` và `order:updated`. A gửi Text `1024`, B gửi Text `2048` trên event `order:track`. C chỉ kết nối. Event `message` xác nhận đăng ký. Dùng bài test tích hợp ở trên để tạo cập nhật và kiểm tra người nhận. Client không có quyền phát lệnh thay đổi trạng thái qua Gateway.
+
+## 5. Ảnh kết quả kiểm thử Bài 5
+
+![Kết quả kiểm thử Socket.IO Bài 5 – 1](img/Screenshot%202026-12-22%20%28bai-5%29%201.png)
+
+![Kết quả kiểm thử Socket.IO Bài 5 – 2](img/Screenshot%202026-12-22%20%28bai-5%29%202.png)
