@@ -1,0 +1,38 @@
+# Module 6 · Session 2 · Realtime Communication with WebSocket
+
+## Bài 5 · Chỉ gửi trạng thái cho tab theo dõi đúng đơn
+
+[Gateway đã sửa](src/order/order.gateway.ts) · [Kiểm thử tích hợp](test/bai-5.mjs)
+
+### 1. Tái hiện lỗi
+
+| Kịch bản | Trước khi sửa | Kết quả đúng và đã kiểm tra sau khi sửa |
+|---|---|---|
+| Mở 3 tab. A theo dõi 1024, B theo dõi 2048, C chỉ kết nối. Server chuyển 1024 sang DANG_GIAO. | A, B, C đều nhận order:updated của 1024. | Chỉ A nhận một sự kiện. B và C nhận 0. |
+| Mở lần lượt 50 kết nối mới. Mỗi kết nối theo dõi 1024, chờ ACK rồi đóng. Đợi server xử lý ngắt trước lần tiếp theo. | Không còn socket hay phòng nhưng Map tracked vẫn chứa 50 mục. | 0 socket, 0 phòng, không còn Map riêng. |
+
+Lỗi thứ nhất do server.emit gửi tới toàn namespace. Map có lưu lựa chọn của tab nhưng không được dùng khi phát sự kiện. Lỗi thứ hai do handleDisconnect chỉ ghi log. Các ID cũ tích lũy trên server. Phép thử này chưa xác định nguyên nhân trình duyệt chậm.
+
+### 2. Luồng đã sửa
+
+1. Client kết nối namespace /orders và gửi order:track với một chuỗi mã đơn. Gateway kiểm tra định dạng trước khi thay đổi phòng.
+2. Khi chuyển đơn, tab rời phòng đơn cũ và vào phòng mới, ví dụ order:1024. Đăng ký lại cùng đơn không nhân đôi sự kiện.
+3. Khi trạng thái thay đổi, nghiệp vụ trên server gọi notifyStatusChanged('1024', 'DANG_GIAO'). Gateway dùng `this.server.to('order:1024').emit(...)` để chỉ gửi tới thành viên phòng này.
+4. Socket.IO tự xóa socket khỏi các phòng khi mất kết nối. Không cần quản lý thêm Map theo client.id.
+
+Phạm vi bài tập là lọc theo đăng ký. Gateway chưa xác thực khách hàng hoặc kiểm tra quyền sở hữu. Khi dùng dữ liệu thật, cần xác thực phiên và đối chiếu chủ đơn trước khi cho vào phòng.
+
+### 3. Chạy thử với Node.js 24
+
+```bash
+npm ci
+node test/bai-5.mjs --before
+npm run build
+node test/bai-5.mjs
+```
+
+Lệnh --before mô phỏng logic lỗi của đề với Socket.IO trên loopback. Test thành công khi tái hiện được cả hai lỗi. Lệnh cuối khởi động ứng dụng NestJS đã biên dịch trên cổng tạm, tạo các client Socket.IO thật và gọi notifyStatusChanged từ server. Test còn kiểm tra mã trống, hai tab chung đơn, đăng ký lặp và đổi đơn. Không cần mở 50 tab thủ công.
+
+### 4. Thử đăng ký trên Postman
+
+Chạy `npm run start:dev`, mở ba tab Socket.IO tới `ws://localhost:3000/orders`. Bật lắng nghe `message` và `order:updated`. A gửi Text `1024`, B gửi Text `2048` trên event `order:track`. C chỉ kết nối. Event `message` xác nhận đăng ký. Dùng bài test tích hợp ở trên để tạo cập nhật và kiểm tra người nhận. Client không có quyền phát lệnh thay đổi trạng thái qua Gateway.
