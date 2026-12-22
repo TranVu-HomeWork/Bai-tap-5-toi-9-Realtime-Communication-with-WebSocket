@@ -42,3 +42,9 @@ Chạy `npm run start:dev`, mở ba tab Socket.IO tới `ws://localhost:3000/ord
 ![Kết quả kiểm thử Socket.IO Bài 5 – 1](img/Screenshot%202026-12-22%20%28bai-5%29%201.png)
 
 ![Kết quả kiểm thử Socket.IO Bài 5 – 2](img/Screenshot%202026-12-22%20%28bai-5%29%202.png)
+
+## Bài 6 · Tự kết nối lại cho tài xế
+
+[Hướng dẫn và kết quả](bai-6/README.md) · [Client](bai-6/driver-client.ts) · [Server](bai-6/driver-server.ts) · [Log](bai-6/demo.log)
+
+Chạy `node bai-6/demo.mjs` để thử mất mạng 15 giây, 10 lần chập chờn trong 30 giây và kiểm tra trạng thái offline khi tài xế ngừng phản hồi.
