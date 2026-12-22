@@ -1,0 +1,6 @@
+PASS: từ chối thiếu token, sai token và giả mạo vai trò lúc bắt tay.
+PASS: 5 client đồng thời. OP thấy 2 đơn, C1 chỉ 1024, C2 chỉ 2048, D1 rảnh, D2 gặp sự cố.
+PASS: chặn sai quyền, tài xế bận, phiên bản cũ và lý do rỗng. Khách không thấy lý do nội bộ.
+PASS: ngắt TCP đột ngột D1, giải phóng phòng, OP thấy offline, giữ 4 kết nối.
+PASS: chuyển đơn 1024 sang D2. D1 trở lại không còn quyền với đơn cũ.
+PASS: 0 socket, 0 phòng sau khi đóng.

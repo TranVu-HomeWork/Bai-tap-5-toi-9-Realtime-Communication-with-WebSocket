@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>ShopFast · Điều phối giao hàng</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f2f5f8;
+      color: #132e41;
+      font: 16px/1.5 system-ui;
+    }
+    header {
+      background: #102b40;
+      color: white;
+    }
+    main,
+    header div {
+      max-width: 1100px;
+      margin: auto;
+      padding: 22px;
+    }
+    header div,
+    .line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    b.logo {
+      color: #63e2c4;
+      font-size: 21px;
+    }
+    h1 {
+      font-size: clamp(24px, 4vw, 38px);
+      letter-spacing: -1px;
+      margin: 14px 0;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0;
+    }
+    article,
+    aside {
+      padding: 20px;
+      background: white;
+      border: 1px solid #dce4eb;
+      border-radius: 16px;
+      margin-bottom: 16px;
+    }
+    article.alert {
+      border-left: 5px solid #df6826;
+    }
+    p {
+      margin: 10px 0;
+      overflow-wrap: anywhere;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1px solid #cedae2;
+      max-width: 100%;
+    }
+    button {
+      background: #086b63;
+      color: white;
+      border: 0;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #02554e;
+    }
+    .actions,
+    #drivers {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .tag {
+      border-radius: 9px;
+      padding: 5px 10px;
+      background: #e9eff5;
+      color: #415a70;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .free {
+      background: #d9f7eb;
+      color: #036858;
+    }
+    .warn {
+      color: #a43b13;
+      background: #fff0e1;
+    }
+    #notice {
+      color: #a43b13;
+    }
+    small {
+      color: #627583;
+    }
+    #state {
+      color: #ccebe6;
+    }
+  </style>
+  <header>
+    <div><b class="logo">ShopFast</b><span id="state">Đang kết nối…</span></div>
+  </header>
+  <main>
+    <h1 id="title">Điều phối giao hàng</h1>
+    <p role="alert" id="notice"></p>
+    <aside hidden id="team">
+      <h2>Đội giao hàng</h2>
+      <div id="drivers"></div>
+    </aside>
+    <section id="list" aria-live="polite"></section>
+    <small>Phiên thực hành · Dữ liệu mẫu</small>
+  </main>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const token =
+      location.hash.slice(1) || sessionStorage.getItem('dispatchToken');
+    if (location.hash) {
+      sessionStorage.setItem('dispatchToken', token);
+      history.replaceState(null, '', location.pathname);
+    }
+    const socket = io('/dispatch', { auth: { token }, autoConnect: false });
+    const labels = {
+      WAITING: 'Chờ tài xế',
+      ASSIGNED: 'Đã phân công',
+      MOVING: 'Đang giao',
+      BLOCKED: 'Gặp sự cố',
+      DONE: 'Đã giao',
+    };
+    const roles = {
+      operator: 'Trung tâm điều phối',
+      driver: 'Chuyến giao của tôi',
+      customer: 'Theo dõi đơn hàng',
+    };
+    function add(parent, tag, text = '', cls = '') {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      el.className = cls;
+      parent.append(el);
+      return el;
+    }
+    let lastView = '';
+    function render(rows, role, drivers = []) {
+      const view = JSON.stringify([rows, role, drivers]);
+      if (view === lastView) return;
+      lastView = view;
+      const list = $('list');
+      list.replaceChildren();
+      if (!rows.length)
+        add(
+          list,
+          'article',
+          'Bạn đang rảnh. Đơn tiếp theo sẽ xuất hiện tại đây.',
+        );
+      const free = drivers.filter((d) => d.free);
+      for (const row of rows) {
+        const offline =
+          row.stage !== 'DONE' &&
+          drivers.some((d) => d.id === row.driver && !d.online);
+        const stuck = offline || row.stage === 'BLOCKED';
+        const card = add(list, 'article', '', stuck ? 'alert' : '');
+        const line = add(card, 'div', '', 'line');
+        add(line, 'h2', 'Đơn #' + row.id);
+        add(
+          line,
+          'span',
+          labels[row.stage],
+          'tag ' + (stuck ? 'warn' : 'free'),
+        );
+        add(card, 'p', row.place);
+        if (row.reason) add(card, 'p', 'Sự cố: ' + row.reason, 'tag warn');
+        if (role === 'operator') {
+          add(
+            card,
+            'small',
+            'Khách ' +
+              row.owner +
+              ' · ' +
+              (row.driver || 'Chưa phân công') +
+              (offline ? ' · Mất kết nối' : ''),
+          );
+          if (stuck || row.stage === 'WAITING') {
+            if (!free.length) {
+              add(card, 'p', 'Chưa có tài xế rảnh.');
+              continue;
+            }
+            const controls = add(card, 'div', '', 'actions');
+            for (const d of free)
+              add(
+                controls,
+                'button',
+                (row.driver ? 'Chuyển cho ' : 'Giao cho ') + d.id,
+              ).onclick = () => send('dispatch:assign', row, { driver: d.id });
+          }
+        }
+        if (role === 'driver') {
+          const controls = add(card, 'div', '', 'actions');
+          add(
+            controls,
+            'button',
+            row.stage === 'MOVING'
+              ? 'Xác nhận đã giao'
+              : row.stage === 'BLOCKED'
+                ? 'Tiếp tục giao'
+                : 'Bắt đầu giao',
+          ).onclick = () => send('driver:progress', row);
+          const input = add(controls, 'input');
+          input.placeholder = 'Lý do gặp sự cố';
+          input.maxLength = 160;
+          add(controls, 'button', 'Báo sự cố').onclick = () =>
+            send('driver:block', row, { reason: input.value });
+        }
+      }
+    }
+    function send(event, row, args = {}) {
+      if (!socket.connected) return;
+      $('notice').textContent = '';
+      socket.emit(event, { id: row.id, version: row.version, ...args });
+    }
+    function clearView() {
+      lastView = '';
+      $('list').replaceChildren();
+      $('team').hidden = true;
+      $('drivers').replaceChildren();
+    }
+    socket.on('dispatch:session', (actor) => {
+      clearView();
+      $('notice').textContent = '';
+      $('title').textContent = roles[actor.role];
+      $('state').textContent = '● Trực tuyến · ' + actor.id;
+    });
+    socket.on('dispatch:board', ({ drivers, orders }) => {
+      $('team').hidden = false;
+      $('drivers').replaceChildren();
+      for (const d of drivers)
+        add(
+          $('drivers'),
+          'span',
+          d.id +
+            ' · ' +
+            (!d.online ? 'Ngoại tuyến' : d.free ? 'Đang rảnh' : 'Đang bận'),
+          'tag ' + (d.free ? 'free' : ''),
+        );
+      render(orders, 'operator', drivers);
+    });
+    socket.on('customer:orders', (rows) => render(rows, 'customer'));
+    socket.on('driver:jobs', (rows) => render(rows, 'driver'));
+    socket.on('dispatch:error', (msg) => ($('notice').textContent = msg));
+    socket.on('connect_error', (e) => {
+      $('notice').textContent = e.message + ' Mở lại liên kết mới từ Terminal.';
+      $('state').textContent = 'Chưa kết nối';
+    });
+    socket.on('disconnect', () => {
+      clearView();
+      $('state').textContent = 'Mất kết nối · Đang thử lại…';
+    });
+    socket.connect();
+  </script>
+</html>

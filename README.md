@@ -83,3 +83,9 @@ Khách trở lại hàng chờ khi nhân viên rời phiên.
 [Phân tích polling, SSE và WebSocket](bai-8/README.md) · [Giao diện](client/dashboard.html) · [Log 40 kết nối](bai-8/demo.log)
 
 Chạy `npm run start:dev` rồi mở [dashboard](http://localhost:3000/dashboard). Trang nhận số đơn, doanh thu và cảnh báo hết hàng qua SSE. Test tự động kiểm tra 64 giây không đổi dữ liệu, giới hạn cứng 60 giây và mất mạng 3 giây.
+
+## Bài 9 · Trung tâm điều phối giao hàng
+
+[Đặc tả, sơ đồ và bảng sự kiện](bai-9/README.md) · [Giao diện](client/dispatch.html) · [Log kiểm thử](bai-9/demo.log)
+
+Chạy `npm run build`, sau đó `node test/bai-9.mjs`. Để demo trên trình duyệt, chạy `node bai-9/start.mjs` và mở các liên kết OP, C1, D1 trong Terminal. Dùng thêm C2 và D2 để thử chuyển đơn khi có sự cố.
