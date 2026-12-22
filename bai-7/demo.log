@@ -1,0 +1,9 @@
+PASS: hai tab chung phiên, một nhân viên phụ trách hai phiên, chặn sai người.
+Khách gửi 2026-12-22T13:28:14.719Z → 2026-12-22T13:28:14.723Z 4 ms
+CSKH trả lời 2026-12-22T13:28:14.724Z → 2026-12-22T13:28:14.726Z 2 ms
+PASS: hai tab nhận đúng 2 tin, khách khác nhận 0. Chỉ bên nhận xác nhận đã xem.
+0 ký tự: Bạn hãy nhập nội dung tin nhắn.
+3 ký tự: Bạn hãy nhập nội dung tin nhắn.
+20000 ký tự: Tin nhắn quá dài. Tối đa 2.000 ký tự.
+Tắt đang soạn sau lần gõ cuối: 3012 ms
+PASS: rời phiên, tiếp nhận lại, mất kết nối, đóng và tạo phiên mới.

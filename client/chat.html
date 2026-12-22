@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ShopFast · Hỗ trợ trực tuyến</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #eef4f4;
+      color: #16353a;
+      font: 16px/1.5 system-ui;
+    }
+    main {
+      max-width: 850px;
+      margin: auto;
+      padding: 3vh 14px;
+    }
+    header,
+    form,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+    }
+    h1 {
+      font-size: 22px;
+      letter-spacing: -0.6px;
+    }
+    strong {
+      color: #007669;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      border: 1px solid #ccdcdc;
+      background: white;
+      color: inherit;
+      padding: 9px 13px;
+      border-radius: 10px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover {
+      border-color: teal;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    article {
+      border: 1px solid #d6e3e4;
+      border-radius: 18px;
+      background: white;
+      padding: 16px;
+      box-shadow: 0 10px 40px #153e4310;
+    }
+    #thread {
+      height: 44vh;
+      overflow: auto;
+      padding: 12px 0;
+      border-block: 1px solid #e3eded;
+    }
+    .bubble {
+      width: fit-content;
+      max-width: 80%;
+      padding: 9px 14px;
+      margin: 8px 0;
+      border-radius: 15px 15px 15px 3px;
+      background: #edf3f6;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+    .mine {
+      background: #d7f5eb;
+      margin-left: auto;
+      border-radius: 15px 15px 3px 15px;
+    }
+    small {
+      display: block;
+      font-size: 12px;
+      color: #42635f;
+    }
+    #hint,
+    #notice {
+      min-height: 26px;
+      color: #376461;
+      font-size: 14px;
+    }
+    input {
+      flex: 1;
+      min-width: 100px;
+    }
+    form button,
+    .active {
+      background: #006d61;
+      color: white;
+    }
+    nav {
+      margin-bottom: 10px;
+    }
+    footer {
+      margin-top: 12px;
+      text-align: right;
+    }
+    footer button {
+      font-size: 14px;
+    }
+    #warn {
+      color: #ab341f;
+    }
+  </style>
+  <main>
+    <header>
+      <h1><strong>ShopFast</strong> / Hỗ trợ trực tuyến</h1>
+      <select id="account" aria-label="Tài khoản demo">
+        <option value="demo-a">Khách · An</option>
+        <option value="demo-b">Khách · Bình</option>
+        <option value="staff-1">CSKH · Lan</option>
+        <option value="staff-2">CSKH · Minh</option>
+      </select>
+    </header>
+    <nav id="queue"></nav>
+    <article>
+      <div id="notice" role="status"></div>
+      <div id="thread" role="log"></div>
+      <div id="hint"></div>
+      <form id="form">
+        <input
+          id="text"
+          autocomplete="off"
+          placeholder="Nhập tin nhắn…"
+          aria-label="Tin nhắn"
+        /><button id="send">Gửi</button>
+      </form>
+      <div id="warn" role="alert"></div>
+      <footer>
+        <button id="leave">Trả về hàng chờ</button>
+        <button id="end">Đóng phiên</button> <button id="start">Mở chat</button>
+      </footer>
+    </article>
+  </main>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      account = $('account'),
+      thread = $('thread');
+    account.value = new URLSearchParams(location.search).get('as') || 'demo-a';
+    account.onchange = () => (location.search = '?as=' + account.value);
+    const staff = account.value.startsWith('staff');
+    const socket = io('/chat', {
+      auth: { token: account.value },
+      autoConnect: false,
+    });
+    let current = null,
+      me = '',
+      messages = new Map();
+    function status(text) {
+      $('notice').textContent = text;
+    }
+    function reset(text) {
+      current = null;
+      messages.clear();
+      thread.replaceChildren();
+      $('hint').textContent = '';
+      $('warn').textContent = '';
+      $('send').disabled = $('text').disabled = true;
+      $('text').value = '';
+      $('leave').hidden = $('end').hidden = true;
+      $('start').hidden = staff;
+      status(text);
+    }
+    function read() {
+      if (
+        !current ||
+        !document.hasFocus() ||
+        document.hidden ||
+        !socket.connected
+      )
+        return;
+      const box = thread.getBoundingClientRect();
+      for (const [key, { m, el }] of messages) {
+        const r = el.getBoundingClientRect();
+        if (
+          m.from !== me &&
+          !m.seen &&
+          r.bottom > Math.max(0, box.top) &&
+          r.top < Math.min(innerHeight, box.bottom)
+        )
+          socket.emit('seen', { id: current, messageId: key });
+      }
+    }
+    function append(m) {
+      if (messages.has(m.id)) return;
+      const el = document.createElement('div'),
+        meta = document.createElement('small');
+      el.className = 'bubble' + (m.from === me ? ' mine' : '');
+      el.textContent = m.text;
+      const label = () =>
+        (meta.textContent =
+          m.from +
+          ' · ' +
+          new Date(m.time).toLocaleTimeString('vi-VN') +
+          (m.seen && m.from === me ? ' · Đã xem' : ''));
+      label();
+      el.append(meta);
+      thread.append(el);
+      messages.set(m.id, { el, m, label });
+    }
+    function state(s) {
+      if (s.id !== current) return;
+      status(
+        s.agent
+          ? 'Khách ' + s.customer + ' · Nhân viên ' + s.agent
+          : 'Đang chờ nhân viên hỗ trợ',
+      );
+    }
+    reset('Đang kết nối…');
+    socket.on('connect', () => {
+      if (!staff) socket.emit('open');
+      else status('Chọn một phiên bên trên để hỗ trợ.');
+    });
+    socket.on('disconnect', () => {
+      reset('Mất kết nối. Đang kết nối lại…');
+      $('queue').replaceChildren();
+    });
+    socket.on('sessions', (list) => {
+      if (current && !list.some((s) => s.id === current && s.agent === me))
+        reset('Bạn đã rời phiên.');
+      $('queue').replaceChildren();
+      if (!list.length) $('queue').textContent = 'Chưa có khách chờ.';
+      for (const s of list) {
+        const b = document.createElement('button');
+        b.textContent = s.customer + ' · ' + (s.agent || 'Chờ tiếp nhận');
+        b.disabled =
+          !!s.agent &&
+          s.agent !== (account.value === 'staff-1' ? 'Lan' : 'Minh');
+        b.className = current === s.id ? 'active' : '';
+        b.onclick = () => socket.emit('open', s.id);
+        $('queue').append(b);
+      }
+    });
+    socket.on('history', (s) => {
+      reset('');
+      current = s.id;
+      me = s.me;
+      state(s);
+
+      $('send').disabled = $('text').disabled = false;
+      $('end').hidden = false;
+      $('leave').hidden = !staff;
+      $('start').hidden = true;
+      s.messages.forEach(append);
+      thread.scrollTop = thread.scrollHeight;
+      requestAnimationFrame(read);
+    });
+    socket.on('state', (s) => {
+      if (
+        current === s.id &&
+        !s.agent &&
+        $('notice').textContent.includes('Nhân viên')
+      )
+        status('Nhân viên đã rời phiên. Bạn đã trở lại hàng chờ.');
+      else state(s);
+    });
+    socket.on('message', ({ id, message }) => {
+      if (id !== current) return;
+      append(message);
+      thread.scrollTop = thread.scrollHeight;
+      requestAnimationFrame(read);
+    });
+    socket.on('typing', ({ id, from, active }) => {
+      if (id === current && from !== me)
+        $('hint').textContent = active ? from + ' đang soạn tin…' : '';
+    });
+    socket.on('seen', ({ id, messageId }) => {
+      const item = messages.get(messageId);
+      if (id === current && item) {
+        item.m.seen = true;
+        item.label();
+      }
+    });
+    socket.on('closed', (id) => {
+      if (id === current) reset('Phiên đã đóng.');
+    });
+    socket.on('chat:error', (msg) => ($('warn').textContent = msg));
+    $('form').onsubmit = (e) => {
+      e.preventDefault();
+      if (!current) return;
+      const text = $('text').value;
+      if (!text.trim() || text.length > 2000) {
+        $('warn').textContent = !text.trim()
+          ? 'Bạn hãy nhập nội dung tin nhắn.'
+          : 'Tin nhắn quá dài. Tối đa 2.000 ký tự.';
+        return;
+      }
+      $('warn').textContent = '';
+      socket.emit('send', { id: current, key: crypto.randomUUID(), text });
+      $('text').value = '';
+    };
+    $('text').oninput = () => {
+
+      socket.emit('typing', current);
+    };
+    $('leave').onclick = () => socket.emit('leave', current);
+    $('end').onclick = () => socket.emit('close:chat', current);
+    $('start').onclick = () => socket.emit('open');
+    window.addEventListener('focus', () => requestAnimationFrame(read));
+    document.addEventListener('visibilitychange', () =>
+      requestAnimationFrame(read),
+    );
+    thread.addEventListener('scroll', read);
+    window.addEventListener('scroll', read);
+    socket.connect();
+  </script>
+</html>
+

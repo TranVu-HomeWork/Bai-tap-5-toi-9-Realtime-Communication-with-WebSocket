@@ -51,3 +51,9 @@ Chạy `npm run start:dev`, mở ba tab Socket.IO tới `ws://localhost:3000/ord
 
 Chạy `node test/bai-6.mjs` để thử mất mạng 15 giây, 10 lần chập chờn trong 30 giây và kiểm tra trạng thái offline khi tài xế ngừng phản hồi.
 
+
+## Bài 7 · Chat hỗ trợ khách hàng
+
+[Thiết kế và bảng sự kiện](bai-7/README.md) · [ChatGateway](src/chat/chat.gateway.ts) · [Giao diện](client/chat.html) · [Log kiểm thử](bai-7/demo.log)
+
+Chạy `npm run build` rồi `node test/bai-7.mjs`. Để chat trực tiếp, chạy `npm run start:dev`, mở [khách An](http://localhost:3000/support?as=demo-a) và [nhân viên Lan](http://localhost:3000/support?as=staff-1) ở hai cửa sổ. Chọn An trong hàng chờ của Lan.
