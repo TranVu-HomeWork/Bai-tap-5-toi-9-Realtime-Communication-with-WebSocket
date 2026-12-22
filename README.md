@@ -52,8 +52,28 @@ Chạy `npm run start:dev`, mở ba tab Socket.IO tới `ws://localhost:3000/ord
 Chạy `node test/bai-6.mjs` để thử mất mạng 15 giây, 10 lần chập chờn trong 30 giây và kiểm tra trạng thái offline khi tài xế ngừng phản hồi.
 
 
+### Minh chứng Bài 6
+
+Tài xế B tự kết nối lại, vào đúng phòng và nhận đơn DH-B sau 10 lần thử.
+
+![Tài xế B tự kết nối lại, vào đúng phòng và nhận đơn DH-B sau 10 lần thử](img/Screenshot%202026-12-22%20%28bai-6%29.png)
+
 ## Bài 7 · Chat hỗ trợ khách hàng
 
 [Thiết kế và bảng sự kiện](bai-7/README.md) · [ChatGateway](src/chat/chat.gateway.ts) · [Giao diện](client/chat.html) · [Log kiểm thử](bai-7/demo.log)
 
 Chạy `npm run build` rồi `node test/bai-7.mjs`. Để chat trực tiếp, chạy `npm run start:dev`, mở [khách An](http://localhost:3000/support?as=demo-a) và [nhân viên Lan](http://localhost:3000/support?as=staff-1) ở hai cửa sổ. Chọn An trong hàng chờ của Lan.
+
+### Minh chứng Bài 7
+
+Khách An hỏi về đơn 1024 và thấy dấu Đã xem.
+
+![Khách An hỏi về đơn 1024 và thấy dấu Đã xem](img/Screenshot%202026-12-22%20%28bai-7%29%201.png)
+
+Nhân viên Lan thấy thông báo An đang soạn tin.
+
+![Nhân viên Lan thấy thông báo An đang soạn tin](img/Screenshot%202026-12-22%20%28bai-7%29%202.png)
+
+Khách trở lại hàng chờ khi nhân viên rời phiên.
+
+![Khách trở lại hàng chờ khi nhân viên rời phiên](img/Screenshot%202026-12-22%20%28bai-7%29%203.png)
