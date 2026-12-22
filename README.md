@@ -1,5 +1,7 @@
 # Module 6 · Session 2 · Realtime Communication with WebSocket
 
+Chạy `npm run start:dev` để mở chung hai namespace `/orders` và `/drivers` trên cổng 3000 mặc định. Các bài kiểm thử tự khởi động NestJS trên cổng tạm sau khi build.
+
 ## Bài 5 · Chỉ gửi trạng thái cho tab theo dõi đúng đơn
 
 [Gateway đã sửa](src/order/order.gateway.ts) · [Kiểm thử tích hợp](test/bai-5.mjs)
@@ -45,6 +47,7 @@ Chạy `npm run start:dev`, mở ba tab Socket.IO tới `ws://localhost:3000/ord
 
 ## Bài 6 · Tự kết nối lại cho tài xế
 
-[Hướng dẫn và kết quả](bai-6/README.md) · [Client](bai-6/driver-client.ts) · [Server](bai-6/driver-server.ts) · [Log](bai-6/demo.log)
+[Hướng dẫn và kết quả](bai-6/README.md) · [Client](client/driver-client.ts) · [Server](src/driver/driver.gateway.ts) · [Log](bai-6/demo.log)
 
-Chạy `node bai-6/demo.mjs` để thử mất mạng 15 giây, 10 lần chập chờn trong 30 giây và kiểm tra trạng thái offline khi tài xế ngừng phản hồi.
+Chạy `node test/bai-6.mjs` để thử mất mạng 15 giây, 10 lần chập chờn trong 30 giây và kiểm tra trạng thái offline khi tài xế ngừng phản hồi.
+

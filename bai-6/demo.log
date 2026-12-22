@@ -1,85 +1,88 @@
-0.10s [A] Đã kết nối. Đang đăng ký lại phòng.
-0.11s [B] Đã kết nối. Đang đăng ký lại phòng.
-0.11s [A] Sẵn sàng nhận đơn: driver:A, zone:HN
-0.12s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
-0.16s [A] Ngắt mạng
-0.16s [B] Ngắt mạng
-0.17s [B] Mất kết nối (transport close). Đang tự nối lại…
-0.17s [A] Mất kết nối (transport close). Đang tự nối lại…
-0.57s [B] Bật mạng
-1.52s [B] Thử nối lại lần 1
-1.53s [B] Đã kết nối. Đang đăng ký lại phòng.
-1.53s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
-1.67s [A] Thử nối lại lần 1
-1.67s [A] Chưa kết nối được: websocket error
-3.19s [B] Ngắt mạng
-3.19s [B] Mất kết nối (transport close). Đang tự nối lại…
-3.60s [B] Bật mạng
-4.59s [B] Thử nối lại lần 1
-4.60s [B] Đã kết nối. Đang đăng ký lại phòng.
-4.60s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
-4.97s [A] Thử nối lại lần 2
-4.97s [A] Chưa kết nối được: websocket error
-6.20s [B] Ngắt mạng
-6.21s [B] Mất kết nối (transport close). Đang tự nối lại…
-6.61s [B] Bật mạng
-7.85s [B] Thử nối lại lần 1
-7.86s [B] Đã kết nối. Đang đăng ký lại phòng.
-7.86s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
-9.21s [B] Ngắt mạng
-9.21s [B] Mất kết nối (transport close). Đang tự nối lại…
-9.62s [B] Bật mạng
-10.85s [B] Thử nối lại lần 1
-10.87s [B] Đã kết nối. Đang đăng ký lại phòng.
-10.87s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
-11.50s [A] Thử nối lại lần 3
-11.50s [A] Chưa kết nối được: websocket error
-12.22s [B] Ngắt mạng
-12.22s [B] Mất kết nối (transport close). Đang tự nối lại…
-12.63s [B] Bật mạng
-13.49s [B] Thử nối lại lần 1
-13.50s [B] Đã kết nối. Đang đăng ký lại phòng.
-13.50s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
-15.16s [A] Bật mạng
-15.24s [B] Ngắt mạng
-15.24s [B] Mất kết nối (transport close). Đang tự nối lại…
-15.64s [B] Bật mạng
-17.09s [B] Thử nối lại lần 1
-17.11s [B] Đã kết nối. Đang đăng ký lại phòng.
-17.11s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
-18.25s [B] Ngắt mạng
-18.26s [B] Mất kết nối (transport close). Đang tự nối lại…
-18.66s [B] Bật mạng
-19.87s [B] Thử nối lại lần 1
-19.88s [B] Đã kết nối. Đang đăng ký lại phòng.
-19.89s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
-21.27s [B] Ngắt mạng
-21.27s [B] Mất kết nối (transport close). Đang tự nối lại…
-21.51s [A] Thử nối lại lần 4
-21.52s [A] Đã kết nối. Đang đăng ký lại phòng.
-21.53s [A] Sẵn sàng nhận đơn: driver:A, zone:HN
-21.56s [A] Đơn mới: DH-A
-21.60s [A] Đúng phòng và đơn. Số lần thử: 4
-21.60s [A] Dừng truyền dữ liệu không gửi FIN
-21.68s [B] Bật mạng
-23.13s [B] Thử nối lại lần 1
-23.14s [B] Đã kết nối. Đang đăng ký lại phòng.
-23.14s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
-24.29s [B] Ngắt mạng
-24.29s [B] Mất kết nối (transport close). Đang tự nối lại…
-24.69s [B] Bật mạng
-26.09s [B] Thử nối lại lần 1
-26.09s [B] Đã kết nối. Đang đăng ký lại phòng.
-26.09s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
-27.30s [B] Ngắt mạng
-27.30s [B] Mất kết nối (transport close). Đang tự nối lại…
-27.71s [B] Bật mạng
-28.56s [A] Server đánh dấu offline sau khi thiếu pong
-28.57s [A] Mất kết nối (io client disconnect). Đã dừng.
-28.80s [B] Thử nối lại lần 1
-28.81s [B] Đã kết nối. Đang đăng ký lại phòng.
-28.81s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
-30.31s [B] Đơn mới: DH-B
-30.34s [B] Đúng phòng và đơn. Số lần thử: 10
-30.34s [B] Mất kết nối (io client disconnect). Đã dừng.
+Connected: ZARkwnhXVQhgKXwwAAAA
+0.21s [A] Đã kết nối. Đang đăng ký lại phòng.
+0.21s [B] Đã kết nối. Đang đăng ký lại phòng.
+0.22s [A] Sẵn sàng nhận đơn: driver:A, zone:HN
+0.22s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
+0.23s [A] Ngắt mạng
+0.23s [B] Ngắt mạng
+0.24s [B] Mất kết nối (transport close). Đang tự nối lại…
+0.24s [A] Mất kết nối (transport close). Đang tự nối lại…
+0.64s [B] Bật mạng
+1.66s [B] Thử nối lại lần 1
+1.68s [B] Đã kết nối. Đang đăng ký lại phòng.
+1.69s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
+1.72s [A] Thử nối lại lần 1
+1.74s [A] Chưa kết nối được: websocket error
+PASS /orders: nhận 1024 khi /drivers đang thử lại trên cùng server.
+Disconnected: ZARkwnhXVQhgKXwwAAAA
+3.25s [B] Ngắt mạng
+3.25s [B] Mất kết nối (transport close). Đang tự nối lại…
+3.66s [B] Bật mạng
+4.87s [A] Thử nối lại lần 2
+4.87s [A] Chưa kết nối được: websocket error
+4.87s [B] Thử nối lại lần 1
+4.89s [B] Đã kết nối. Đang đăng ký lại phòng.
+4.90s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
+6.26s [B] Ngắt mạng
+6.26s [B] Mất kết nối (transport close). Đang tự nối lại…
+6.67s [B] Bật mạng
+7.76s [B] Thử nối lại lần 1
+7.77s [B] Đã kết nối. Đang đăng ký lại phòng.
+7.78s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
+9.28s [B] Ngắt mạng
+9.29s [B] Mất kết nối (transport close). Đang tự nối lại…
+9.69s [B] Bật mạng
+9.93s [A] Thử nối lại lần 3
+9.94s [A] Chưa kết nối được: websocket error
+10.56s [B] Thử nối lại lần 1
+10.58s [B] Đã kết nối. Đang đăng ký lại phòng.
+10.58s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
+12.30s [B] Ngắt mạng
+12.31s [B] Mất kết nối (transport close). Đang tự nối lại…
+12.71s [B] Bật mạng
+13.72s [B] Thử nối lại lần 1
+13.73s [B] Đã kết nối. Đang đăng ký lại phòng.
+13.74s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
+15.24s [A] Bật mạng
+15.33s [B] Ngắt mạng
+15.33s [B] Mất kết nối (transport close). Đang tự nối lại…
+15.73s [B] Bật mạng
+16.66s [B] Thử nối lại lần 1
+16.68s [B] Đã kết nối. Đang đăng ký lại phòng.
+16.69s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
+18.34s [B] Ngắt mạng
+18.34s [B] Mất kết nối (transport close). Đang tự nối lại…
+18.74s [B] Bật mạng
+19.77s [B] Thử nối lại lần 1
+19.79s [B] Đã kết nối. Đang đăng ký lại phòng.
+19.79s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
+19.94s [A] Thử nối lại lần 4
+19.95s [A] Đã kết nối. Đang đăng ký lại phòng.
+19.96s [A] Sẵn sàng nhận đơn: driver:A, zone:HN
+19.99s [A] Đơn mới: DH-A
+20.02s [A] Đúng phòng và đơn. Số lần thử: 4
+20.02s [A] Dừng truyền dữ liệu không gửi FIN
+21.35s [B] Ngắt mạng
+21.35s [B] Mất kết nối (transport close). Đang tự nối lại…
+21.75s [B] Bật mạng
+23.15s [B] Thử nối lại lần 1
+23.16s [B] Đã kết nối. Đang đăng ký lại phòng.
+23.17s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
+24.37s [B] Ngắt mạng
+24.37s [B] Mất kết nối (transport close). Đang tự nối lại…
+24.78s [B] Bật mạng
+26.16s [B] Thử nối lại lần 1
+26.18s [B] Đã kết nối. Đang đăng ký lại phòng.
+26.18s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
+26.97s [A] Server đánh dấu offline sau khi thiếu pong
+26.97s [A] Mất kết nối (io client disconnect). Đã dừng.
+27.39s [B] Ngắt mạng
+27.39s [B] Mất kết nối (transport close). Đang tự nối lại…
+27.80s [B] Bật mạng
+29.10s [B] Thử nối lại lần 1
+29.12s [B] Đã kết nối. Đang đăng ký lại phòng.
+29.12s [B] Sẵn sàng nhận đơn: driver:B, zone:HCM
+30.41s [B] Đơn mới: DH-B
+30.44s [B] Đúng phòng và đơn. Số lần thử: 10
+30.44s [B] Mất kết nối (io client disconnect). Đã dừng.
 PASS: khôi phục phòng, nhận đơn, giới hạn thử lại, offline và dọn phòng.

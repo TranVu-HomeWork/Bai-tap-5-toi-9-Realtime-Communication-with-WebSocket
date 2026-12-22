@@ -1,3 +1,4 @@
+import { socketOptions } from '../socket-options.js';
 import {
   ConnectedSocket,
   MessageBody,
@@ -10,7 +11,7 @@ import type { Namespace, Socket } from 'socket.io';
 const ORDER_ID = /^[a-zA-Z0-9_-]{1,64}$/;
 const PREFIX = 'order:';
 
-@WebSocketGateway({ namespace: '/orders', cors: { origin: '*' } })
+@WebSocketGateway({ ...socketOptions, namespace: '/orders' })
 export class OrderGateway {
   @WebSocketServer()
   server: Namespace;
